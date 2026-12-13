@@ -21,6 +21,7 @@ header p{margin:8px 0 0;max-width:62ch}
 .hrow label{font-weight:600}
 input[type=date]{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);margin-left:8px;background:var(--card);color:var(--ink)}
 #prog{font-weight:600}
+#sync{font-size:14px;color:var(--mut)}#sync.ok{color:var(--k)}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgb(0 0 0/.35)}
 .wrow{display:flex;align-items:center;gap:8px;padding:10px 0 6px}
 .arrow{min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font-size:22px;line-height:1}
@@ -103,7 +104,7 @@ footer{color:var(--mut);font-size:14px;padding:16px 0 40px}
 <header><div class="w">
 <h1>{{TITLE}}</h1>
 <p>{{LEDE}}</p>
-<div class="hrow"><label for="start">Start date<input type="date" id="start"></label><span id="prog"></span></div>
+<div class="hrow"><label for="start">Start date<input type="date" id="start"></label><span id="prog"></span><span id="sync" role="status"></span></div>
 </div></header>
 <nav aria-label="Choose week and day"><div class="w">
 <div class="wrow">
@@ -133,12 +134,12 @@ footer{color:var(--mut);font-size:14px;padding:16px 0 40px}
 <dt>▶</dt><dd>Tap an exercise name to watch how-to videos.</dd>
 </dl></details>
 <details id="bk"><summary>Your data: save, back up, restore</summary><div class="backup">
-<p>Everything you log is saved automatically in this browser on this device. It is not uploaded anywhere. Clearing browser data or switching phones will lose it, so export a backup now and then. Import a backup file to restore it or move it to another device.</p>
+<p id="dtext">Everything you log is saved automatically in this browser on this device. Export a backup now and then, or import one to restore it.</p>
 <button id="exp">Export backup</button><label class="btn">Import backup<input type="file" id="imp" accept="application/json,.json" hidden></label><span id="bmsg" role="status"></span>
 </div></details>
 <details><summary>How this plan works</summary><div class="gg" id="guide"></div></details>
 </div>
-<footer class="w">Your log is saved in this browser on this device. Use Export backup to keep a copy.</footer>
+<footer class="w">Your log saves automatically. See "Your data" above for details.</footer>
 <div id="timer" hidden role="timer" aria-live="polite"><div><div id="tnum">0:00</div><div id="tlab">Rest</div></div><button id="tplus">+15 s</button><button id="tstop">Done</button></div>
 <script>
 {
@@ -146,7 +147,30 @@ const P={{DATA}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const K=k=>P.slug+":"+k;
 const get=k=>{try{return localStorage.getItem(K(k))}catch(e){return null}};
-const set=(k,v)=>{try{v===""||v===null?localStorage.removeItem(K(k)):localStorage.setItem(K(k),v)}catch(e){}};
+const set=(k,v)=>{try{const o=localStorage.getItem(K(k));v===""||v===null?localStorage.removeItem(K(k)):localStorage.setItem(K(k),v);if(o!==(v||null)&&k!=="keyseen")dirty()}catch(e){}};
+// ---- cloud sync (optional): data lives under a long random code taken from ?u= in the link
+const M=k=>P.slug+"#"+k;
+const mget=k=>{try{return localStorage.getItem(M(k))}catch(e){return null}};
+const mset=(k,v)=>{try{v==null?localStorage.removeItem(M(k)):localStorage.setItem(M(k),v)}catch(e){}};
+const SY=P.sync||{},okCode=c=>/^[A-Za-z0-9_-]{24,64}$/.test(c||"");
+let CODE=new URLSearchParams(location.search).get("u");
+if(okCode(CODE))mset("code",CODE);else CODE=mget("code");
+const SYNC_ON=!!(SY.url&&SY.key&&okCode(CODE));
+let pushT=null;
+function status(t,ok){const s=document.getElementById("sync");if(s){s.textContent=t;s.className=ok?"ok":""}}
+function localData(){const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(P.slug+":"))d[k.slice(P.slug.length+1)]=localStorage.getItem(k)}}catch(e){}return d}
+function rpc(fn,body){const h={"Content-Type":"application/json",apikey:SY.key};if(SY.key.startsWith("eyJ"))h.Authorization="Bearer "+SY.key;
+ return fetch(SY.url.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})}
+function dirty(){if(!SYNC_ON)return;mset("dirty","1");status("Saving…");clearTimeout(pushT);pushT=setTimeout(push,1200)}
+const hm=()=>new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+function push(){if(!SYNC_ON)return Promise.resolve();return rpc("save_log",{p_code:CODE,p_plan:P.slug,p_data:localData()}).then(()=>{mset("dirty",null);status("Saved to cloud ✓ "+hm(),true)}).catch(()=>status("Offline: saved on this device, will sync when back online"))}
+function pull(){if(!SYNC_ON)return Promise.resolve(false);status("Syncing…");
+ return rpc("get_log",{p_code:CODE}).then(r=>{
+  const remote=(r&&r.data)||{};
+  if(mget("dirty")){const loc=localData();for(const [k,v] of Object.entries(remote))if(!(k in loc))try{localStorage.setItem(K(k),v)}catch(e){}return push().then(()=>true)}
+  try{for(const k of Object.keys(localData()))localStorage.removeItem(K(k));for(const [k,v] of Object.entries(remote))if(typeof v==="string")localStorage.setItem(K(k),v)}catch(e){}
+  status("Synced ✓ "+hm(),true);return true;
+ }).catch(()=>{status("Offline: showing what's saved on this device");return false})}
 const vid=q=>P.yt+encodeURIComponent(q);
 const pad=n=>String(n).padStart(2,"0");
 const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
@@ -252,10 +276,15 @@ $("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(txt=>
  let c=0;for(const [k,v] of Object.entries(j.data)){if(typeof k==="string"&&k.startsWith(P.slug+":")&&typeof v==="string"){try{localStorage.setItem(k,v);c++}catch(e){}}}
  $("bmsg").textContent=`Restored ${c} entries.`;startEl.value=get("start")||startEl.value;render()}).catch(()=>{$("bmsg").textContent="That file isn't a backup for this plan."});e.target.value=""};
 startEl.addEventListener("change",()=>{if(!startEl.value)startEl.value=defStart();set("start",startEl.value);render()});
+if(SYNC_ON)$("dtext").textContent="Everything you log saves automatically to the cloud under your personal link, so it's there on any phone or computer where you open that link. It also keeps a copy on this device for when you're offline. Keep your personal link private. Export a backup file any time if you want an extra copy.";
 $("guide").innerHTML=P.guide.map(g=>`<div><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p></div>`).join("");
 if(get("keyseen"))$("key").open=false;set("keyseen","1");
 const m=/^#w(\d+)d(\d)$/.exec(location.hash);
 if(m)go(+m[1],+m[2]-1);else goToday();
+if(SYNC_ON){pull().then(ch=>{if(ch&&!out.contains(document.activeElement)){startEl.value=get("start")||startEl.value;render()}});
+ addEventListener("online",()=>{if(mget("dirty"))push()});
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(mget("dirty"))push();else pull().then(ch=>{if(ch&&!out.contains(document.activeElement))render()})}else if(mget("dirty"))push()});
+}else if(SY.url)status(CODE?"":"Saved on this device only. Open your personal link to sync across devices.");
 addEventListener("hashchange",()=>{const m=/^#w(\d+)d(\d)$/.exec(location.hash);if(m&&(+m[1]!==cw||+m[2]-1!==cd))go(+m[1],+m[2]-1)});
 }
 </script>

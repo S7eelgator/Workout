@@ -14,3 +14,13 @@ The program lives in `tools/plans.py`. After changing it, rebuild the pages:
 ```sh
 python3 tools/build.py
 ```
+
+## Cloud sync (optional)
+
+With a free Supabase project, logs save to the cloud and follow a personal link (`?u=<code>`) across devices.
+
+1. Create a Supabase project and run `tools/supabase.sql` in its SQL Editor.
+2. Put the Project URL and the public (anon / publishable) API key in `tools/sync.json`, then run `python3 tools/build.py`.
+3. Open each plan with a personal link: `.../ash/?u=<long random code>`. Each code is a private log; keep links private.
+
+The public key only allows the two functions in `tools/supabase.sql`, which read or write a single log by its code.
