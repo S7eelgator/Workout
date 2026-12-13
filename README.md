@@ -1,0 +1,16 @@
+# 90-day workout plans
+
+Two separate 13-week plans, published as static pages with GitHub Pages.
+
+- **Alexander** (`alexander/`): upper/lower split, 4 lifting days + 2 zone 2 cardio days a week, progressive strength and hypertrophy training. Deloads in weeks 4, 8 and 12; week 13 is a test week.
+- **Ash** (`ash/`): full body 3 days a week plus a glutes and core day, with emphasis on glutes, legs and core, upper back work every session and a 5-minute daily mobility routine. Easy weeks 6 and 12.
+
+Every day lists each exercise with sets, reps, rest time and target effort (RIR). Pages remember the start date, weights used and completed days on the device. Exercise names link to demo videos.
+
+## Editing
+
+The program lives in `tools/plans.py`. After changing it, rebuild the pages:
+
+```sh
+python3 tools/build.py
+```
