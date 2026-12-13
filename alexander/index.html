@@ -80,7 +80,8 @@ textarea{width:100%;min-height:64px;resize:vertical}
 #timer[hidden]{display:none}
 #tnum{font:700 28px Oswald,sans-serif;min-width:3.2em;text-align:center}
 #tlab{font-size:13px;color:var(--mut)}
-#timer button{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:600}
+#tlab{max-width:9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#timer button{white-space:nowrap;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:600}
 #timer.done{background:var(--k);color:var(--on)}#timer.done #tlab{color:var(--on)}
 .backup{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 16px 16px}
 .backup button,.backup label.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;display:inline-flex;align-items:center;cursor:pointer}
