@@ -15,12 +15,12 @@ The program lives in `tools/plans.py`. After changing it, rebuild the pages:
 python3 tools/build.py
 ```
 
-## Cloud sync (optional)
+## Syncing logs with GitHub (optional)
 
-With a free Supabase project, logs save to the cloud and follow a personal link (`?u=<code>`) across devices.
+Logs always save in the browser. To sync them across devices, they can also be saved as JSON files (`ash.json`, `alexander.json`) in a private GitHub repository named in `tools/sync.json`.
 
-1. Create a Supabase project and run `tools/supabase.sql` in its SQL Editor.
-2. Put the Project URL and the public (anon / publishable) API key in `tools/sync.json`, then run `python3 tools/build.py`.
-3. Open each plan with a personal link: `.../ash/?u=<long random code>`. Each code is a private log; keep links private.
+1. Create the private repository named in `tools/sync.json`.
+2. Create a fine-grained personal access token with access to that repository only and **Contents: Read and write** permission.
+3. On each device, open the plan, expand "Your data", paste the token and click Connect GitHub.
 
-The public key only allows the two functions in `tools/supabase.sql`, which read or write a single log by its code.
+The token is stored only in that browser, never in this repository. Anyone holding it can edit the private data repository and nothing else.
