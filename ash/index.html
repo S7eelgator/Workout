@@ -100,6 +100,7 @@ summary{cursor:pointer;padding:14px 16px;font-weight:700;font-size:17px}
 .gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;padding:0 16px 16px}
 .gg h3{font:700 16px Inter,sans-serif;margin-bottom:4px}.gg p{margin:0;font-size:15px}
 footer{color:var(--mut);font-size:14px;padding:16px 0 40px}
+@media(max-width:600px){.sets,.last,.extra,.exnote{grid-column:1/-1}.lab{grid-row:span 3}.set{grid-template-columns:3em minmax(0,1fr) minmax(0,1fr) 40px}header{padding:18px 0 14px}header p{font-size:15px}.hrow{margin-top:10px}.dchip small{font-size:10.5px}}
 @media print{nav,.hrow,.wt,.donebar{display:none}:root{--bg:#fff;--ink:#000;--card:#fff;--mut:#444}header{background:none}}
 </style></head><body>
 <header><div class="w">
@@ -198,7 +199,7 @@ const fmt=d=>d.toLocaleDateString(undefined,{month:"short",day:"numeric"});
 const num=(w,i)=>(w-1)*7+i+1;
 const dateOf=n=>{const d=parse(startEl.value);d.setDate(d.getDate()+n-1);return d};
 const todayNum=()=>{const t=new Date();t.setHours(0,0,0,0);return Math.round((t-parse(startEl.value))/864e5)+1};
-const short=t=>t.replace("Glute activation + core + mobility","Activation").replace("Zone 2 cardio + steps","Cardio").replace("Glutes + core","Glutes");
+const short=t=>t.replace("Glute activation + core + mobility","Light").replace("Zone 2 cardio + steps","Cardio").replace("Glutes + core","Glutes").replace("Workout ","Full ").replace("Upper ","Up ").replace("Lower ","Low ");
 let cw=1,cd=0;
 wkEl.innerHTML=P.weeks.map((w,i)=>`<option value="${i+1}">Week ${i+1} of ${WEEKS}${w.deload?" (lighter)":""}</option>`).join("");
 function effort(t){
@@ -222,7 +223,7 @@ function exHtml(e,lab,x,next){
  const lt=lastTime(n,num(cw,cd)),N=nsets(s),tr=(String(r).match(/\d+/)||[""])[0],timed=/sec|min/.test(r);
  const rs=rest==="Go to next"?0:restSec(rest);
  let rows="";for(let i=0;i<N;i++){const ok=get(`${b}-${i}-ok`)==="1";
-  rows+=`<div class="set${ok?" ok":""}"><span class="sl">Set ${i+1}</span><input type="text" inputmode="decimal" aria-label="${esc(n)} set ${i+1} weight in pounds" data-k="${b}-${i}-w" value="${esc(get(`${b}-${i}-w`)||"")}" placeholder="${esc(old||"lb")}"><input type="text" inputmode="numeric" aria-label="${esc(n)} set ${i+1} ${timed?"time":"reps"} done" data-k="${b}-${i}-r" value="${esc(get(`${b}-${i}-r`)||"")}" placeholder="${timed?"time":tr?tr+" reps":"reps"}"><input type="checkbox" aria-label="Set ${i+1} done" data-k="${b}-${i}-ok" data-rest="${rs}" data-name="${esc(n)}" ${ok?"checked":""}></div>`}
+  rows+=`<div class="set${ok?" ok":""}"><span class="sl">Set ${i+1}</span><input type="text" inputmode="decimal" aria-label="${esc(n)} set ${i+1} weight in pounds" data-k="${b}-${i}-w" value="${esc(get(`${b}-${i}-w`)||"")}" placeholder="${esc(old||"lb")}"><input type="text" inputmode="numeric" aria-label="${esc(n)} set ${i+1} ${timed?"time":"reps"} done" data-k="${b}-${i}-r" value="${esc(get(`${b}-${i}-r`)||"")}" placeholder="${timed?"sec":tr||"reps"}"><input type="checkbox" aria-label="Set ${i+1} done" data-k="${b}-${i}-ok" data-rest="${rs}" data-name="${esc(n)}" ${ok?"checked":""}></div>`}
  return `<div class="ex"><div class="lab">${lab}</div><h3><a href="${vid(q)}" target="_blank" rel="noopener">${esc(n)}</a></h3>
 <div class="nums"><span>Sets <b>${esc(s)}</b></span><span>Reps <b>${esc(r)}</b></span>${rest?`<span>Rest <b>${esc(restTxt)}</b></span>`:""}</div>
 <div class="note">${effort(eff)}</div>
