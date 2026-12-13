@@ -2,7 +2,7 @@
 
 YT = "https://www.youtube.com/results?search_query="
 
-MOBILITY_FLOW = ["Mobility flow: hips, upper back, ankles", "1", "10 min", "", "Easy, slow movement to finish the lighter session", "full body mobility routine 10 minutes"]
+MOBILITY_FLOW = ["Mobility flow: hips, upper back, ankles", "1", "12 min", "", "Easy, slow movement to finish the lighter session", "full body mobility routine"]
 
 
 def superset(gid, rest, *exs):
@@ -20,11 +20,11 @@ def superset(gid, rest, *exs):
 A_MAIN = {
     1: (3, 6, "Easy: stop when you could still do about 3 more reps"),
     2: (4, 6, "Moderate: stop when you could still do about 2 more reps"),
-    3: (4, 5, "Moderate: stop when you could still do about 2 more reps. Add 5–10 lb vs week 2"),
+    3: (4, 5, "Moderate: stop when you could still do about 2 more reps. Slightly heavier than week 2"),
     4: (2, 5, "Deload: about 60% of week 3 weight"),
     5: (4, 5, "Moderate: stop when you could still do about 2 more reps. Start 5 lb above week 3"),
     6: (5, 5, "Moderate: stop when you could still do about 2 more reps"),
-    7: (5, 4, "Very hard: stop when you could do only 1 more rep. Add 5–10 lb"),
+    7: (5, 4, "Very hard: stop when you could do only 1 more rep. Slightly heavier than week 6"),
     8: (2, 5, "Deload: about 60% of week 7 weight"),
     9: (4, 5, "Hard: stop when you could still do 1–2 more reps. Start above week 6"),
     10: (5, 4, "Very hard: stop when you could do only 1 more rep"),
@@ -42,8 +42,9 @@ def a_week(w):
     dl = w in (4, 8, 12)
     ms, mr, mnote = A_MAIN[w]
     ss, sr = A_SEC[w]
-    acc = 3
-    acc_note = "Light, easy reps: about 60% of usual weight" if dl else "Add weight once every set hits the top of the range"
+    acc = 2 if dl else 3
+    acc_note = "Easy: about 60% of your usual weight" if dl else "Hard: stop when you could still do 1–2 more reps. Add weight once every set reaches the top of the rep range"
+    bw_note = "Easy: stop well short of your limit" if dl else "Hard: stop when you could still do 1–2 more reps. Add reps first, then weight"
     sec_note = "Light, smooth reps" if dl else "Moderate: stop when you could still do about 2 more reps"
     mrest = "2 min" if dl else "2–3 min"
     test = w == 13
@@ -62,7 +63,7 @@ def a_week(w):
     def acc_(name, reps, q, rest="75 sec", note=None):
         return [name, str(acc), reps, rest, note or acc_note, q]
 
-    dl_sets = max(ms - 1, 2) if not test else None
+    dl_sets = (2 if dl else max(ms - 1, 3)) if not test else None
     cardio = "30 min" if w <= 4 else ("35 min" if w <= 8 else "40 min")
     z2 = {"title": "Zone 2 cardio + steps", "type": "cardio",
           "text": f"{cardio} of easy cardio (incline walk, bike or rower) at a pace where you can still talk in full sentences. Hit 8–10k steps."}
@@ -84,23 +85,24 @@ def a_week(w):
             {"title": "Lower A", "type": "lift", "ex": [
                 main("Barbell back squat", "barbell back squat proper form"),
                 sec("Romanian deadlift", "romanian deadlift proper form"),
-                acc_("Walking lunge", "10 / leg", "dumbbell walking lunge proper form", "90 sec"),
+                acc_("Walking lunge", "10–12 / leg", "dumbbell walking lunge proper form", "90 sec"),
                 *superset("a", "60 sec",
                     acc_("Lying leg curl", "10–12", "lying leg curl proper form"),
                     acc_("Standing calf raise", "12–15", "standing calf raise proper form")),
-                acc_("Plank", "30–45 sec", "plank proper form", "45 sec", "Squeeze glutes, ribs down"),
+                acc_("Plank", "30–45 sec", "plank proper form", "45 sec", "Squeeze glutes, ribs down. Add time before adding weight"),
             ]},
             z2,
             {"title": "Upper B", "type": "lift", "ex": [
                 main("Overhead press", "barbell overhead press proper form"),
                 main("Pull-up", "pull up proper form", sets=min(ms, 4),
-                     note=mnote + ". Add weight with a belt once 6 bodyweight reps are easy; use a band if you can't get the reps"),
+                     note=("Easy: bodyweight or band-assisted, stop well short of your limit" if dl else
+                           mnote + ". Add weight with a belt once 6 bodyweight reps are easy; use a band if you can't reach the reps")),
                 *superset("a", "90 sec",
                     sec("Incline dumbbell press", "incline dumbbell press proper form", None if w < 9 else "8"),
-                    acc_("One-arm dumbbell row", "10–12 / arm", "one arm dumbbell row proper form")),
+                    [*acc_("One-arm dumbbell row", "10–12 / arm", "one arm dumbbell row proper form")[:1], str(ss), *acc_("One-arm dumbbell row", "10–12 / arm", "one arm dumbbell row proper form")[2:]]),
                 *superset("b", "60 sec",
-                    acc_("Dips", "8–12", "parallel bar dips proper form"),
-                    acc_("Face pull", "15", "face pull proper form")),
+                    acc_("Dips", "8–12", "parallel bar dips proper form", note=bw_note),
+                    acc_("Face pull", "12–15", "face pull proper form")),
                 acc_("Hammer curl", "10–12", "dumbbell hammer curl proper form", "45 sec"),
             ]},
             {"title": "Lower B", "type": "lift", "ex": [
@@ -108,11 +110,11 @@ def a_week(w):
                 [*sec("Paused back squat", "")[:4], "About 70% of Tuesday's squat, 2-sec pause at the bottom", "paused squat form"],
                 *superset("a", "75 sec",
                     acc_("Hip thrust", "8–12", "barbell hip thrust proper form"),
-                    acc_("Hanging knee raise", "10–15", "hanging knee raise proper form")),
+                    acc_("Hanging knee raise", "10–15", "hanging knee raise proper form", note=bw_note)),
                 *superset("b", "60 sec",
                     acc_("Leg extension", "12–15", "leg extension proper form"),
                     acc_("Standing calf raise", "12–15", "standing calf raise proper form")),
-                acc_("Bulgarian split squat", "8 / leg", "bulgarian split squat proper form", "60 sec"),
+                acc_("Bulgarian split squat", "8–10 / leg", "bulgarian split squat proper form", "60 sec"),
             ]},
             z2,
             {"title": "Rest", "type": "rest", "text": "Full rest. Walk, stretch, get 8–10k steps if you can."},
@@ -188,7 +190,7 @@ def h_week(w):
         return [name, str(bs), reps or br, "45–60 sec", note or bnote, q]
 
     gs = 2 if easy else 3
-    gnote = "Light, feel the glutes work" if easy else "Squeeze 1 sec at the top; add weight once every set hits the top of the range"
+    gnote = "Easy: light, slow reps" if easy else "Hard: stop when you could still do 1–2 more reps. Squeeze 1 sec at the top. Add weight once every set reaches the top of the rep range"
 
     def glute(name, q, reps, note=None, rest="60 sec"):
         return [name, str(gs), reps, rest, note or gnote, q]
@@ -196,10 +198,10 @@ def h_week(w):
     def core(name, q, reps, note):
         return [name, str(gs), reps, "45 sec", note, q]
 
-    bss = "Split squat" if w <= 2 else "Bulgarian split squat"
-    bss_note = mnote + (". Both feet on the floor while you learn it" if w <= 2 else ". Back foot on a bench, lean slightly forward for more glute")
+    bss = "Split squat" if w <= 4 else "Bulgarian split squat"
+    bss_note = mnote + (". Both feet on the floor" if w <= 4 else ". Back foot on a bench, lean slightly forward for more glute")
     push = "Incline push-up"
-    push_note = mnote + ". Hands on a bench or counter. Stop when elbows reach your sides, not deeper. Lower the surface gradually over the weeks as it gets easier"
+    push_note = mnote.split(". ")[0].replace("Easy week: about 70% of week 5 weight", "Easy week: stop well short of your limit").replace("Easy week: about 70% of week 11 weight", "Easy week: stop well short of your limit") + ". Hands on a bench or counter. Stop when elbows reach your sides, not deeper. Lower the surface gradually over the weeks as it gets easier"
     press_note = mnote + ". Palms facing each other, elbows tucked about 30°. The floor stops the elbows at a safe depth"
     pull_note = mnote + ". Close neutral (palms-facing) grip. Stop just short of arms fully straight overhead"
     cuff = "2" if easy else "3"
@@ -267,7 +269,7 @@ def h_week(w):
                     glute("Glute bridge" if w <= 6 else "Single-leg glute bridge", "glute bridge proper form", "15" if w <= 6 else "10–12 / leg"),
                     core("Reverse crunch", "reverse crunch proper form", "10–15", "Curl the hips up slowly, no swinging")),
                 *superset("b", "60 sec",
-                    glute("Dumbbell step-up", "dumbbell step up glutes form", "10 / leg", "Whole foot on the box, drive through the heel"),
+                    glute("Dumbbell step-up", "dumbbell step up glutes form", "10 / leg", "Hard: stop when you could still do 1–2 more reps. Whole foot on the box, drive through the heel"),
                     core("Side plank", "side plank proper form", "20–40 sec / side", "On the forearm, elbow under the shoulder. Do it from the knees to make it easier")),
                 *superset("c", "45 sec",
                     glute("Cable kickback", "cable glute kickback proper form", "12–15 / leg"),
