@@ -195,6 +195,7 @@ const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunda
 const MAXD=90,WEEKS=P.weeks.length;
 const monday=d=>{d=new Date(d);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d};
 function defStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+(8-d.getDay())%7);return iso(d)}
+if(P.sync.start&&mget("startv")!==P.sync.start){try{localStorage.setItem(K("start"),P.sync.start)}catch(e){}mset("startv",P.sync.start)}
 startEl.value=get("start")||defStart();
 const fmt=d=>d.toLocaleDateString(undefined,{month:"short",day:"numeric"});
 const num=(w,i)=>(w-1)*7+i+1;
