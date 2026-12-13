@@ -42,6 +42,7 @@ table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
 th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:6px 8px;border-bottom:2px solid var(--line)}
 td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 td.n a{color:var(--ink);font-weight:600;text-decoration-color:var(--k);text-underline-offset:3px}
+.lab{display:inline-block;min-width:2.2em;font-weight:700;color:var(--k)}
 td.num{font-weight:600;white-space:nowrap}
 td.e{color:var(--mut);font-size:14px}
 td input{font:16px Inter,sans-serif;width:5.5em;min-height:38px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -97,9 +98,10 @@ function weekDone(w){return P.weeks[w-1].days.every((d,i)=>d.type!=="lift"||get(
 function tabs(){
  weeksEl.innerHTML=P.weeks.map((wk,i)=>`<button role="tab" data-w="${i+1}" class="${wk.deload?"dl ":""}${weekDone(i+1)?"done":""}" aria-current="${cur===i+1}">Wk ${i+1}</button>`).join("");
 }
-function row(e,w,di,ei){
+function labels(ex){let L=0,prev=null,i=0;return ex.map(e=>{const g=e[6]||null;if(!g||g!==prev){L++;i=0}i++;prev=g;const c=String.fromCharCode(64+L);return g?c+i:c})}
+function row(e,w,di,ei,lab){
  const [n,s,r,rest,eff,q]=e,k=`wt-${w}-${di}-${ei}`,v=get(k)||"";
- return `<tr><td class="n"><a href="${vid(q)}" target="_blank" rel="noopener">${esc(n)}</a></td><td class="num" data-l="Sets">${esc(s)}</td><td class="num" data-l="Reps">${esc(r)}</td><td class="num" data-l="Rest">${esc(rest)}</td><td class="e">${esc(eff)}</td><td class="w" data-l="Weight"><input inputmode="decimal" aria-label="Weight used for ${esc(n)}" data-k="${k}" value="${esc(v)}" placeholder="lb"></td></tr>`;
+ return `<tr${e[6]?' class="ss"':""}><td class="n"><span class="lab">${lab}</span><a href="${vid(q)}" target="_blank" rel="noopener">${esc(n)}</a></td><td class="num" data-l="Sets">${esc(s)}</td><td class="num" data-l="Reps">${esc(r)}</td><td class="num" data-l="Rest">${esc(rest)}</td><td class="e">${esc(eff)}</td><td class="w" data-l="Weight"><input inputmode="decimal" aria-label="Weight used for ${esc(n)}" data-k="${k}" value="${esc(v)}" placeholder="lb"></td></tr>`;
 }
 function render(){
  const wk=P.weeks[cur-1],tn=todayNum();
@@ -107,12 +109,12 @@ function render(){
   const n=(cur-1)*7+i+1; if(n>90)return "";
   const dt=dayDate(n),dk=`done-${cur}-${i}`;
   let body="";
-  if(d.type==="lift")body=`<table><thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>Rest</th><th>Effort / notes</th><th>Weight</th></tr></thead><tbody>${d.ex.map((e,ei)=>row(e,cur,i,ei)).join("")}</tbody></table>`;
+  if(d.type==="lift")body=`<table><thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>Rest</th><th>Effort / notes</th><th>Weight</th></tr></thead><tbody>${(()=>{const L=labels(d.ex);return d.ex.map((e,ei)=>row(e,cur,i,ei,L[ei])).join("")})()}</tbody></table>`;
   else body=`<p>${esc(d.text)}</p>`;
   if(P.mobility)body+=`<ul class="mob">${P.mobility.map(m=>`<li><a href="${vid(m[2])}" target="_blank" rel="noopener">${esc(m[0])}</a>: ${esc(m[1])}</li>`).join("")}</ul>`;
-  return `<article class="day ${d.type}${n===tn?" today":""}" id="day-${n}"><div class="dh"><h3>Day ${n} · ${esc(P.week[i])} · ${esc(d.title)}</h3><span class="dt">${fmt(dt)}${n===tn?" · today":""}</span>${d.type==="lift"?`<label class="chk"><input type="checkbox" data-k="${dk}" ${get(dk)==="1"?"checked":""}>Done</label>`:""}</div>${body}</article>`;
+  return `<article class="day ${d.type}${n===tn?" today":""}" id="day-${n}"><div class="dh"><h3>Day ${n} · ${esc(P.week[i])} · ${esc(d.title)}</h3><span class="dt">${d.mins?`About ${d.mins} min · `:""}${fmt(dt)}${n===tn?" · today":""}</span>${d.type==="lift"?`<label class="chk"><input type="checkbox" data-k="${dk}" ${get(dk)==="1"?"checked":""}>Done</label>`:""}</div>${body}</article>`;
  }).join("");
- out.innerHTML=`<div class="wk"><h2>Week ${cur}</h2><p class="ph">${esc(wk.phase)}${wk.deload?" · lighter week":""}</p>${cur===1?`<p class="legend">RIR = reps in reserve, how many more reps you could have done. Rest is the break between sets.</p>`:""}</div><div class="days">${days}</div>`;
+ out.innerHTML=`<div class="wk"><h2>Week ${cur}</h2><p class="ph">${esc(wk.phase)}${wk.deload?" · lighter week":""}</p>${cur===1?`<p class="legend">RIR = reps in reserve, how many more reps you could have done. Rest is the break between sets. Exercises sharing a letter (B1, B2) are supersets: one set of each back to back, then rest.</p>`:""}</div><div class="days">${days}</div>`;
  tabs();
  const tn2=document.getElementById("today");
  tn2.textContent=tn<1?`Starts in ${1-tn} day${tn===0?"":"s"}`:tn>90?"All 90 days done":`Today is day ${tn} of 90`;
