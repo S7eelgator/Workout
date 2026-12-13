@@ -18,7 +18,7 @@ def superset(gid, rest, *exs):
 # ---------------------------------------------------------------- Alexander
 # Main lifts: (sets, reps, effort note). Deload weeks 4, 8, 12. Week 13 is a test week.
 A_MAIN = {
-    1: (3, 6, "RIR 3: stop with 3 reps left"),
+    1: (3, 6, "RIR 3"),
     2: (4, 6, "RIR 2"),
     3: (4, 5, "RIR 2: add 5–10 lb vs week 2"),
     4: (2, 5, "Deload: about 60% of week 3 weight"),
