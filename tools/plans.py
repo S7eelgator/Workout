@@ -18,17 +18,17 @@ def superset(gid, rest, *exs):
 # ---------------------------------------------------------------- Alexander
 # Main lifts: (sets, reps, effort note). Deload weeks 4, 8, 12. Week 13 is a test week.
 A_MAIN = {
-    1: (3, 6, "RIR 3"),
-    2: (4, 6, "RIR 2"),
-    3: (4, 5, "RIR 2: add 5–10 lb vs week 2"),
+    1: (3, 6, "Easy: stop when you could still do about 3 more reps"),
+    2: (4, 6, "Moderate: stop when you could still do about 2 more reps"),
+    3: (4, 5, "Moderate: stop when you could still do about 2 more reps. Add 5–10 lb vs week 2"),
     4: (2, 5, "Deload: about 60% of week 3 weight"),
-    5: (4, 5, "RIR 2: start 5 lb above week 3"),
-    6: (5, 5, "RIR 2"),
-    7: (5, 4, "RIR 1: add 5–10 lb"),
+    5: (4, 5, "Moderate: stop when you could still do about 2 more reps. Start 5 lb above week 3"),
+    6: (5, 5, "Moderate: stop when you could still do about 2 more reps"),
+    7: (5, 4, "Very hard: stop when you could do only 1 more rep. Add 5–10 lb"),
     8: (2, 5, "Deload: about 60% of week 7 weight"),
-    9: (4, 5, "RIR 1–2: start above week 6"),
-    10: (5, 4, "RIR 1"),
-    11: (4, 4, "RIR 1: heaviest week"),
+    9: (4, 5, "Hard: stop when you could still do 1–2 more reps. Start above week 6"),
+    10: (5, 4, "Very hard: stop when you could do only 1 more rep"),
+    11: (4, 4, "Very hard: stop when you could do only 1 more rep. Heaviest week"),
     12: (2, 5, "Deload: about 60% of week 11 weight"),
     13: (1, 5, "Test: work up to a hard 5-rep set, then 2 × 5 at 90% of it"),
 }
@@ -44,7 +44,7 @@ def a_week(w):
     ss, sr = A_SEC[w]
     acc = 3
     acc_note = "Light, easy reps: about 60% of usual weight" if dl else "Add weight once every set hits the top of the range"
-    sec_note = "Light, smooth reps" if dl else "RIR 2"
+    sec_note = "Light, smooth reps" if dl else "Moderate: stop when you could still do about 2 more reps"
     mrest = "2 min" if dl else "2–3 min"
     test = w == 13
 
@@ -53,7 +53,7 @@ def a_week(w):
         if test and name in ("Bench press", "Barbell back squat", "Overhead press", "Deadlift"):
             return [name, "1 + 2", "5", "3–4 min", mnote, q]
         if test:
-            return [name, "3", "5", "3 min", "RIR 1: beat your week 11 weight", q]
+            return [name, "3", "5", "3 min", "Very hard: stop when you could do only 1 more rep. Beat your week 11 weight", q]
         return [name, str(s), str(mr), mrest, note or mnote, q]
 
     def sec(name, q, reps=None):
@@ -140,9 +140,9 @@ ALEX = {
         ["Supersets and timing",
          "Exercises that share a letter (B1, B2) are a superset: do one set of each back to back, then take the listed rest and repeat. Each day shows an estimated time including the warm-up; every session is planned to fit in 45–60 minutes. Use a timer for rest periods."],
         ["Picking weights",
-         "RIR means reps in reserve: RIR 2 is a weight you could have lifted 2 more times. In week 1, pick weights where the last rep of each set still feels like it has 3 left. Write the weight in the box so next week you know where to start."],
+         "Each exercise says how hard it should feel, for example \"Moderate: stop when you could still do about 2 more reps\". Pick a weight that matches. In week 1 err on the light side. Write the weight in the box so next week you know where to start."],
         ["Progression",
-         "Main lifts: if every set hit its reps at the target RIR, add 5 lb (upper body) or 10 lb (squat, deadlift) next time. Accessories: work in the rep range; once every set reaches the top number, add the smallest jump in weight."],
+         "Main lifts: if every set hit its reps at the target effort, add 5 lb (upper body) or 10 lb (squat, deadlift) next time. Accessories: work in the rep range; once every set reaches the top number, add the smallest jump in weight."],
         ["Deload weeks (4, 8, 12)",
          "Fewer sets and lighter weights on purpose. This lets joints and fatigue recover so the next block goes up. Don't skip them or turn them into hard weeks."],
         ["Week 13 test",
@@ -154,19 +154,19 @@ ALEX = {
 
 # ---------------------------------------------------------------- Ash
 H_MAIN = {
-    1: (3, "12", "RIR 3–4: light, learn the movement"),
-    2: (3, "12", "RIR 3"),
-    3: (3, "10", "RIR 2: add a little weight"),
-    4: (3, "10", "RIR 2: add a little weight"),
-    5: (3, "8", "RIR 2: heavier than week 4"),
+    1: (3, "12", "Easy: stop when you could still do 3–4 more reps. Light, learn the movement"),
+    2: (3, "12", "Easy: stop when you could still do about 3 more reps"),
+    3: (3, "10", "Moderate: stop when you could still do about 2 more reps. Add a little weight"),
+    4: (3, "10", "Moderate: stop when you could still do about 2 more reps. Add a little weight"),
+    5: (3, "8", "Moderate: stop when you could still do about 2 more reps. Heavier than week 4"),
     6: (2, "10", "Easy week: about 70% of week 5 weight"),
-    7: (3, "10", "RIR 2: heavier than week 3"),
-    8: (3, "8", "RIR 2"),
-    9: (4, "10", "RIR 2"),
-    10: (4, "8", "RIR 1–2"),
-    11: (4, "8", "RIR 1: heaviest week"),
+    7: (3, "10", "Moderate: stop when you could still do about 2 more reps. Heavier than week 3"),
+    8: (3, "8", "Moderate: stop when you could still do about 2 more reps"),
+    9: (4, "10", "Moderate: stop when you could still do about 2 more reps"),
+    10: (4, "8", "Hard: stop when you could still do 1–2 more reps"),
+    11: (4, "8", "Very hard: stop when you could do only 1 more rep. Heaviest week"),
     12: (2, "10", "Easy week: about 70% of week 11 weight"),
-    13: (3, "8", "RIR 1: try to beat your week 11 weights"),
+    13: (3, "8", "Very hard: stop when you could do only 1 more rep. Try to beat your week 11 weights"),
 }
 H_PHASE = {1: "Phase 1: learn the moves", 3: "Phase 1: build", 6: "Easy week",
            7: "Phase 2: get stronger", 12: "Easy week", 13: "Check-in week"}
@@ -308,9 +308,9 @@ ASH = {
         ["Supersets and timing",
          "Exercises that share a letter (B1, B2) are a superset: do one set of each back to back, then take the listed rest and repeat. Each day shows an estimated time including the warm-up; every session is planned to fit in 45–60 minutes. Use a timer for rest periods."],
         ["Picking weights",
-         "RIR means reps in reserve: RIR 2 is a weight you could have lifted 2 more times. Week 1 should feel easy. Write the weight in the box each time so you know where to start next week."],
+         "Each exercise says how hard it should feel, for example \"Moderate: stop when you could still do about 2 more reps\". Pick a weight that matches. Week 1 should feel easy. Write the weight in the box each time so you know where to start next week."],
         ["Progression",
-         "When every set hits the reps and feels like the target RIR, go up the smallest step next time (usually 2.5–5 lb per dumbbell). Small jumps add up over 13 weeks."],
+         "When every set hits the reps and feels like the target effort, go up the smallest step next time (usually 2.5–5 lb per dumbbell). Small jumps add up over 13 weeks."],
         ["Glutes, legs and core",
          "Hip thrusts, RDLs and Bulgarian split squats build the glutes and legs; kickbacks and abductions shape the side and top of the glutes; dead bugs, side planks and Pallof presses tighten the waist. Saturday's glutes and core day takes about 30 minutes. If you only have time for 3 days, skip it, not the others."],
         ["Tuesday and Thursday",

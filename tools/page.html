@@ -95,7 +95,7 @@ footer{color:var(--mut);font-size:14px;padding:16px 0 40px}
 <dt>Sets</dt><dd>How many rounds of the exercise to do.</dd>
 <dt>Reps</dt><dd>Repetitions: how many times to lift in each set. "8–12" means anywhere in that range.</dd>
 <dt>Rest</dt><dd>Break before the next set. Use a timer.</dd>
-<dt>RIR</dt><dd>Reps in reserve: how many more reps you could have done when you stop. "2 left in the tank" (RIR 2) means a weight you could lift 2 more times.</dd>
+<dt>Effort</dt><dd>How hard the last rep of each set should feel. Easy: you could do 3 or more extra reps. Moderate: about 2 more. Hard: 1–2 more. Very hard: only 1 more. Never go to the point where you can't finish a rep.</dd>
 <dt>A, B, C…</dt><dd>The order to do the exercises in.</dd>
 <dt>B1, B2</dt><dd>A superset: do one set of B1, go straight to B2, then rest. Repeat for all sets.</dd>
 <dt>/ leg, / side, / arm</dt><dd>Do that many reps on each side.</dd>
@@ -133,7 +133,7 @@ const short=t=>t.replace("Glute activation + core + mobility","Activation").repl
 let cw=1,cd=0;
 wkEl.innerHTML=P.weeks.map((w,i)=>`<option value="${i+1}">Week ${i+1} of ${WEEKS}${w.deload?" (lighter)":""}</option>`).join("");
 function effort(t){
- return esc(t).replace(/^RIR (\d(?:–\d)?)(:|\.)?\s*/,(m,n,p)=>`<strong>${n} left in the tank</strong> (RIR ${n})${p?" · ":""}`);
+ return esc(t).replace(/^(Easy|Moderate|Hard|Very hard)(:)/,"<strong>$1</strong>$2");
 }
 function labels(ex){let L=0,prev=null,i=0;return ex.map(e=>{const g=e[6]||null;if(!g||g!==prev){L++;i=0}i++;prev=g;const c=String.fromCharCode(64+L);return g?c+i:c})}
 function exHtml(e,lab,k,next){
