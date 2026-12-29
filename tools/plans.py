@@ -95,8 +95,8 @@ def a_week(w):
             {"title": "Upper B", "type": "lift", "ex": [
                 main("Overhead press", "barbell overhead press proper form"),
                 main("Pull-up", "pull up proper form", sets=min(ms, 4),
-                     note=("Easy: bodyweight or band-assisted, stop well short of your limit" if dl else
-                           mnote + ". Add weight with a belt once 6 bodyweight reps are easy; use a band if you can't reach the reps")),
+                     note=("Easy: bodyweight or assisted pull-up machine, stop well short of your limit" if dl else
+                           mnote + ". Add weight with a belt once 6 bodyweight reps are easy; if you can't reach the reps, use the assisted pull-up machine or jump up and lower yourself for 3–5 sec")),
                 *superset("a", "90 sec",
                     sec("Incline dumbbell press", "incline dumbbell press proper form", None if w < 9 else "8"),
                     [*acc_("One-arm dumbbell row", "10–12 / arm", "one arm dumbbell row proper form")[:1], str(ss), *acc_("One-arm dumbbell row", "10–12 / arm", "one arm dumbbell row proper form")[2:]]),
@@ -205,13 +205,14 @@ def h_week(w):
     press_note = mnote + ". Palms facing each other, elbows tucked about 30°. The floor stops the elbows at a safe depth"
     pull_note = mnote + ". Close neutral (palms-facing) grip. Stop just short of arms fully straight overhead"
     cuff = "2" if easy else "3"
-    ext_rot = ["Band external rotation", cuff, "15", "", "Elbow pinned at your side with a towel under it, light band, slow", "band external rotation elbow at side"]
-    int_rot = ["Band internal rotation", cuff, "15", "", "Elbow pinned at your side, light band, slow", "band internal rotation elbow at side shoulder"]
+    cuff_reps = "10 / side" if w <= 8 else "8 / side"
+    ext_rot = ["Side-lying dumbbell external rotation", cuff, cuff_reps, "", "Lie on your side, top elbow bent 90° and resting on a towel at your side. Start with no weight or 1–3 lb. Raise the forearm slowly from your stomach to just above level", "side lying dumbbell external rotation"]
+    int_rot = ["Cable internal rotation", cuff, cuff_reps, "", "Cable at elbow height, lightest weight, elbow pinned at your side. Pull the hand to your stomach, return only until the forearm points straight ahead", "cable internal rotation elbow at side"]
     act_note = "Easy: activation only, stop well before any burn"
     mob = {"title": "Glute activation + core + mobility", "type": "lift", "ex": superset("a", "30 sec", *[
-        ["Banded glute bridge", "2", "15", "30 sec", act_note, "banded glute bridge"],
-        ["Banded lateral walk", "2", "10 steps / side", "30 sec", act_note, "banded lateral walk glutes"],
-        ["Clamshell", "2", "15 / side", "30 sec", act_note, "clamshell exercise band"],
+        ["Bodyweight glute bridge", "2", "15", "30 sec", act_note + ". Hold 2 sec at the top", "bodyweight glute bridge proper form"],
+        ["Side-lying leg raise", "2", "10 / side", "30 sec", act_note + ". Top leg straight and slightly behind you, toes forward", "side lying hip abduction leg raise glutes"],
+        ["Clamshell", "2", "15 / side", "30 sec", act_note, "bodyweight clamshell exercise proper form"],
         ["Bird dog", "2", "8 / side", "30 sec", "Slow, keep hips level. Reach the arm only to shoulder height", "bird dog exercise proper form"],
         ["Front plank (forearms)", "2", "20–30 sec", "30 sec", "Squeeze glutes, ribs down, push the floor away", "forearm plank proper form"],
     ]), "text": ""}
@@ -242,11 +243,11 @@ def h_week(w):
                     main(bss, "bulgarian split squat proper form glutes", mr + " / leg", bss_note, cap=3),
                     main("Seated cable row", "seated cable row proper form", cap=3)),
                 *superset("c", "45 sec",
-                    back("Band pull-apart", "band pull apart proper form", None if w > 1 else "15", "At chest height, light band, stop when hands are in line with your body"),
+                    back("Chest-supported dumbbell row", "chest supported dumbbell row neutral grip", None if w > 1 else "15", "Light weight, chest on an incline bench, palms facing each other. Stop when elbows are in line with your body, squeeze 1 sec"),
                     ["Scap push-up (on a wall or bench)", cuff, "10–12", "", "Arms stay straight; only the shoulder blades move together and apart", "scapular push up wall"],
                     back("Reverse fly", "dumbbell reverse fly proper form", None, "Very light, arms no higher than shoulder level, slow")),
                 *superset("d", "45 sec",
-                    glute("Hip abduction (machine or band)", "hip abduction machine glutes form", "15–20"),
+                    glute("Hip abduction machine", "hip abduction machine glutes form", "15–20"),
                     core("Side plank", "side plank proper form", "20–40 sec / side", "On the forearm, elbow under the shoulder. Do it from the knees to make it easier")),
             ]},
             mob,
@@ -273,7 +274,7 @@ def h_week(w):
                     core("Side plank", "side plank proper form", "20–40 sec / side", "On the forearm, elbow under the shoulder. Do it from the knees to make it easier")),
                 *superset("c", "45 sec",
                     glute("Cable kickback", "cable glute kickback proper form", "12–15 / leg"),
-                    glute("Hip abduction (machine or band)", "hip abduction machine glutes form", "15–20")),
+                    glute("Hip abduction machine", "hip abduction machine glutes form", "15–20")),
                 *superset("d", "45 sec",
                     glute("Dumbbell sumo squat", "dumbbell sumo squat glutes", "12–15"),
                     core("Dead bug", "dead bug exercise proper form", "8 / side", "Lower back pressed into the floor. Reach arms only as far back as feels stable")),
@@ -306,7 +307,7 @@ ASH = {
         ["Upper body technique",
          "Upper body exercises use neutral (palms-facing) grips and controlled ranges of motion. Lower every rep slowly and keep the arms below and in front of the body. Lower body exercises can be loaded progressively as normal."],
         ["Warm-up (every workout)",
-         "5 min easy cardio, then 1 set of each band rotation (15 reps) to prepare the shoulders, then 1 light set of 10 of the first exercise."],
+         "5 min easy cardio, then 1 set of each shoulder rotation (side-lying and cable, 8–10 reps per side, very light) to prepare the shoulders, then 1 light set of 10 of the first exercise."],
         ["Supersets and timing",
          "Exercises that share a letter (B1, B2) are a superset: do one set of each back to back, then take the listed rest and repeat. Each day shows an estimated time including the warm-up; every session is planned to fit in 45–60 minutes. Use a timer for rest periods."],
         ["Picking weights",
@@ -316,11 +317,11 @@ ASH = {
         ["Glutes, legs and core",
          "Hip thrusts, RDLs and Bulgarian split squats build the glutes and legs; kickbacks and abductions shape the side and top of the glutes; dead bugs, side planks and Pallof presses tighten the waist. Saturday's glutes and core day takes about 30 minutes. If you only have time for 3 days, skip it, not the others."],
         ["Tuesday and Thursday",
-         "A light 10-minute glute activation and core routine with a mini band, then the mobility routine. Keep it easy: it activates the glutes and core without getting in the way of recovery. An easy 20–30 min walk is optional."],
+         "A light 10-minute glute activation and core routine using only bodyweight, then the mobility routine. Keep it easy: it activates the glutes and core without getting in the way of recovery. An easy 20–30 min walk is optional."],
         ["Easy weeks (6 and 12)",
          "Lighter on purpose to allow recovery before the next phase."],
         ["Upper back work",
-         "The rows, pull-aparts, reverse flies, T and W raises and band rotations build the upper back and shoulder stabilisers. Use light weights, move slowly and focus on the muscles between the shoulder blades. Do them every session."],
+         "The rows, reverse flies, T and W raises and shoulder rotations build the upper back and shoulder stabilisers. Use light weights, move slowly and focus on the muscles between the shoulder blades. Do them every session."],
         ["When to stop",
          "Mild muscle soreness is normal. Stop any exercise that causes sharp pain."],
         ["Missed a day?",
